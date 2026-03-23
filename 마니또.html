@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>마니또 미션 뽑기</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f5f5f5;
+    padding: 40px;
+}
+select, button {
+    padding: 10px;
+    font-size: 16px;
+    margin: 10px;
+}
+button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+button:hover { background: #45a049; }
+.result { margin-top: 20px; font-size: 18px; }
+.used { color: gray; }
+</style>
+</head>
+<body>
+
+<h1>🎯 마니또 미션 뽑기</h1>
+
+<select id="name">
+<option value="">이름 선택</option>
+<option>곽민서</option>
+<option>김민정</option>
+<option>김채원</option>
+<option>박솔</option>
+<option>오지원</option>
+<option>안성현</option>
+<option>이유니</option>
+<option>정선란</option>
+<option>조윤정</option>
+<option>주나은</option>
+<option>황유린</option>
+<option>공승진</option>
+<option>김상원</option>
+<option>김서준</option>
+<option>김석현</option>
+<option>김지후</option>
+<option>유동윤</option>
+<option>윤우진</option>
+<option>윤상한</option>
+<option>이영현</option>
+<option>장유성</option>
+<option>지민준</option>
+<option>한승훈</option>
+<option>황만군</option>
+<option>정유찬</option>
+<option>김태민</option>
+<option>양준혁</option>
+<option>이찬이</option>
+</select>
+
+<br>
+<button onclick="draw()">미션 뽑기</button>
+<button onclick="resetData()">초기화(관리자용)</button>
+
+<div class="result" id="result"></div>
+
+<h3>📋 뽑은 사람 목록</h3>
+<div id="status"></div>
+
+<script>
+const missions = [
+"친구에게 초콜릿 1개 건네기",
+"친구에게 작은 메모 1개 남기기",
+"친구에게 칭찬 쪽지 1개 주기",
+"친구에게 간식 1개 주기",
+"친구에게 웃긴 밈 1개 보내기",
+"친구에게 작은 선물 1개 주기",
+"친구에게 점심 도시락 1개 나눠주기",
+"친구에게 음료수 1개 건네기",
+"친구에게 간단한 그림 1개 그려주기",
+"친구에게 노래 추천 1곡 보내기",
+"친구에게 손편지 1개 주기",
+"친구에게 작은 스티커 1개 주기",
+"친구에게 좋아하는 간식 1가지 챙겨주기",
+"친구에게 작은 꽃 1송이 주기",
+"친구에게 카드 1장 남기기",
+"친구에게 재미있는 사진 1개 보내기",
+"친구에게 손글씨로 짧은 메시지 남기기",
+"친구에게 간단한 장난감 1개 주기",
+"친구에게 과자 1봉 건네기",
+"친구에게 물 1병 챙겨주기",
+"친구에게 작은 간식 세트 1개 주기",
+"친구에게 간단한 편지 1장 쓰기",
+"친구에게 작은 장식품 1개 건네기",
+"친구에게 미니 선물 1개 주기",
+"친구에게 칭찬 메모 1장 남기기",
+"친구에게 재미있는 짤 1개 보내기",
+"친구에게 좋아하는 간식 2가지 챙겨주기",
+"친구에게 작은 음료수 1개 나눠주기",
+"친구에게 간단한 편지 1장 남기기",
+"친구에게 작은 메모 1장 주기",
+"친구에게 재미있는 그림 1개 보내기",
+"친구에게 미니 스티커 1개 주기",
+"친구에게 간식 1개와 짧은 메모 주기",
+"친구에게 작은 장난감 1개 나눠주기",
+"친구에게 좋아하는 간식 1개 주기",
+"친구에게 작은 그림 1개 남기기",
+"친구에게 미니 선물 1개 나눠주기",
+"친구에게 간단한 칭찬 메모 1장 주기",
+"친구에게 재미있는 사진 1개 남기기",
+"친구에게 작은 장식품 1개 나눠주기",
+"친구에게 간단한 쪽지 1장 보내기",
+"친구에게 간식 1개와 편지 1장 주기",
+"친구에게 미니 카드 1장 건네기",
+"친구에게 칭찬 쪽지 1개 보내기"
+];
+
+let data = JSON.parse(localStorage.getItem("manito")) || {};
+
+function draw() {
+    let name = document.getElementById("name").value;
+
+    if (!name) {
+        alert("이름 선택해라!");
+        return;
+    }
+
+    if (data[name]) {
+        document.getElementById("result").innerHTML =
+            "❌ 이미 뽑음<br>" + data[name].join("<br>");
+        return;
+    }
+
+    let shuffled = [...missions].sort(() => 0.5 - Math.random());
+    let selected = shuffled.slice(0, 3);
+
+    data[name] = selected;
+    localStorage.setItem("manito", JSON.stringify(data));
+
+    document.getElementById("result").innerHTML =
+        `✅ 완료!<br>
+        1️⃣ ${selected[0]}<br>
+        2️⃣ ${selected[1]}<br>
+        3️⃣ ${selected[2]}`;
+
+    updateStatus();
+}
+
+function updateStatus() {
+    let html = "";
+    for (let name in data) {
+        html += `<p class="used">${name} ✔️</p>`;
+    }
+    document.getElementById("status").innerHTML = html;
+}
+
+function resetData() {
+    let pw = prompt("비밀번호 입력");
+
+    if (pw !== "1234") {
+        alert("틀림");
+        return;
+    }
+
+    localStorage.removeItem("manito");
+    data = {};
+    document.getElementById("result").innerHTML = "";
+    updateStatus();
+}
+
+updateStatus();
+</script>
+
+</body>
+</html>
